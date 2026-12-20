@@ -6,8 +6,12 @@ fieldset,article{margin:16px 0;background:white;border:0;border-radius:18px;padd
 button{font:inherit;border:none;border-radius:14px;background:#255aca;color:white;padding:13px 18px;cursor:pointer}footer{display:flex;gap:10px}footer button:last-child{flex:1}footer button:first-child:not(:only-child){background:white;color:#234474}
 section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}section button{background:white;color:#203a61;padding:7px 7px 14px;overflow:hidden}button:disabled{cursor:default;color:#536580}section button:enabled{outline:3px solid #255aca;color:#164ac0;background:#f6faff}img,video{width:100%;display:block;border-radius:10px;margin-bottom:10px}video{background:#111;margin-top:16px}span{display:block;font-size:13px}progress{width:100%;accent-color:#376cee;margin-top:16px}
 </style>
-<main></main><script src="track.js"></script><script src="items.js"></script><script>
+<main></main><script src="delivery.js"></script><script src="track.js"></script><script src="items.js"></script><script>
 const root=document.querySelector('main'),styles=['整体视觉','整体言语','序列视觉','序列言语']
+const waiting=delivery.pending()
+if(waiting&&sessionStorage.getItem('flow')===null){
+ sessionStorage.setItem('flow',JSON.stringify({id:waiting.id,answers:waiting.answers,style:waiting.style,stage:'survey'}))
+}
 const s=JSON.parse(sessionStorage.getItem('flow')||'null')||{id:Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''),answers:{},page:0,stage:'test',time:0}
 const log=s.stage==='done'||s.stage==='survey'?null:tracker(s,()=>({}))
 function save(){sessionStorage.setItem('flow',JSON.stringify(s))}
@@ -40,7 +44,7 @@ function render(){
  }
  const c=contexts[s.page],first=s.page<ilsContexts.length
  head(first?'认知测评 1 / 2　知识组织方式':'认知测评 2 / 2　信息呈现方式',c.number+' · '+c.title,c.description)
- root.innerHTML+='<progress max="'+contexts.length+'" value="'+(s.page+1)+'"></progress><p>第 '+(s.page+1)+' / '+contexts.length+' 页 · 共 22 题，请按真实习惯选择。两组完成后观看微课并填写问卷，系统会匿名保存作答进度、阶段用时、页面切换及视频播放记录，未提交的进度也会保留。</p><form>'+c.questions.map(q=>'<fieldset><b>'+(items.indexOf(q)+1)+'. '+q.prompt+'</b>'+q.options.map(o=>'<label><input required type="radio" name="'+q.id+'" value="'+o.value+'" '+(s.answers[q.id]===o.value?'checked':'')+'>'+o.text+'</label>').join('')+'</fieldset>').join('')+'<footer>'+(s.page?'<button type="button">上一页</button>':'')+'<button>'+(s.page===contexts.length-1?'查看结果并选择微课':s.page===ilsContexts.length-1?'进入第二组测评':'下一页')+'</button></footer></form>'
+ root.innerHTML+='<progress max="'+contexts.length+'" value="'+(s.page+1)+'"></progress><p>第 '+(s.page+1)+' / '+contexts.length+' 页 · 共 22 题，请按真实习惯选择。两组完成后观看微课并填写问卷，系统会匿名保存作答进度、阶段用时、页面切换及视频播放记录，未提交的进度也会保留。最终答卷会通过云端和加密中转发送给老师，未确认时会暂存在本浏览器并自动重试。</p><form>'+c.questions.map(q=>'<fieldset><b>'+(items.indexOf(q)+1)+'. '+q.prompt+'</b>'+q.options.map(o=>'<label><input required type="radio" name="'+q.id+'" value="'+o.value+'" '+(s.answers[q.id]===o.value?'checked':'')+'>'+o.text+'</label>').join('')+'</fieldset>').join('')+'<footer>'+(s.page?'<button type="button">上一页</button>':'')+'<button>'+(s.page===contexts.length-1?'查看结果并选择微课':s.page===ilsContexts.length-1?'进入第二组测评':'下一页')+'</button></footer></form>'
  const f=root.querySelector('form')
  f.onchange=e=>{if(s.answers[e.target.name])log.m.changes++;s.answers[e.target.name]=e.target.value;save();log.change(log.m.phase)}
  if(s.page)f.querySelector('button').onclick=()=>{s.page--;go('test')}

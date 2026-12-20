@@ -8,7 +8,7 @@ label{display:flex;gap:13px;align-items:center;padding:13px 15px;border:1px soli
 header h1{font-size:clamp(16px,4.6vw,23px)} header svg{width:29%} #next{flex:2.4}</style>
 <main><header><svg viewBox="0 0 140 150" aria-hidden="true"><circle cx="86" cy="77" r="62" fill="#ffffff10" stroke="#ffffff30"/><circle cx="86" cy="77" r="47" fill="#ffffff13"/><g transform="rotate(-12 82 74)"><rect x="39" y="47" width="85" height="58" rx="14" fill="#c6eaff"/><rect x="43" y="43" width="85" height="58" rx="14" fill="#fff"/><path d="M76 58L100 72L76 86Z" fill="#3869da"/></g><path fill="#8af5dc" d="M45 15l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/><circle cx="109" cy="114" r="6" fill="#ffd675"/></svg><small>情感计算 · 课后任务</small><h1>课程巩固与评价</h1><div>共 20 题　约 7 分钟　匿名填写</div></header>
 <nav><span id="count"></span><aside><i></i></aside><span id="pct"></span></nav><section aria-live="polite"></section><p>前 10 题计分，后 10 题评价系统与课程。<br>提交后，研究者可查看答卷和汇总。请勿填写个人信息。</p></main>
-<script src="track.js"></script><script>
+<script src="relay.js"></script><script src="delivery.js"></script><script src="track.js"></script><script>
 const flow=JSON.parse(sessionStorage.getItem('flow')||'{}')
 if(flow.stage!=='survey'){location.replace('./');throw Error('请先完成视频学习')}
 
@@ -70,24 +70,33 @@ function backup(){
  link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
+let busy=false,complete=false,retryTimer,attempt=0
 async function finish(){
-const buttons=document.querySelectorAll('button,input,textarea')
-buttons.forEach(b=>b.disabled=true)
-$('#next').textContent='提交中…'
-try{
-submissionId??=flow.id;progress()
-payload={id:flow.id,metrics:log.snapshot(),answers:flow.answers,style:flow.style,ans,note:ans[19].includes(11)?note.trim():''}
-const r=await fetch('https://learning-style-study-8x27.janissebruna847.chatgpt.site/course-submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)})
-if(!r.ok)throw Error();const {score}=await r.json();if(!Number.isInteger(score))throw Error()
-scrollTo(0,0)
-box.innerHTML='<article><b>✓ 已提交</b><h2>内容巩固得分　'+score+' / 100</h2>测评与问卷均已保存，本次学习已结束。可以关闭页面。</article>'
-log.stop();sessionStorage.setItem('flow',JSON.stringify({stage:'done',score}));$('main>p').hidden=true;try{sessionStorage.removeItem('draft20')}catch{}
-}catch{
-buttons.forEach(b=>b.disabled=false)
-$('#next').textContent='重新提交'
-$('strong').textContent='尚未确认提交。请保留本页重试，或下载答卷单独交给老师。'
-const save=document.createElement('button');save.textContent='下载答卷备份';save.type='button';save.onclick=backup;$('strong').append(save)
-}}
+ if(busy||complete)return
+ busy=true
+ clearTimeout(retryTimer)
+ if(!payload){
+  submissionId=flow.id;progress()
+  payload={id:flow.id,metrics:log.snapshot(),answers:flow.answers,style:flow.style,ans,note:ans[19].includes(11)?note.trim():''}
+ }
+ const stored=delivery.keep(payload)
+ log.stop()
+ box.innerHTML='<article><b>正在确认提交</b><h2>请稍候</h2><p role="status">正在发送答卷，请保留此页面。</p></article>'
+ try{
+  const {score}=await delivery.submit(payload)
+  complete=true
+  try{sessionStorage.setItem('flow',JSON.stringify({stage:'done',score}));sessionStorage.removeItem('draft20')}catch{}
+  box.innerHTML='<article><b>✓ 已提交</b><h2>内容巩固得分　'+score+' / 100</h2><p>答卷已收到，可以关闭页面。</p><p>答卷编号 '+payload.id.slice(-8)+'</p></article>'
+  $('main>p').hidden=true
+ }catch{
+  const delay=Math.min(60,5*2**attempt++)
+  box.innerHTML='<article><b>等待网络恢复 · 尚未确认提交</b><h2>请勿重新作答</h2><p>'+(stored?'答卷已暂存在此浏览器。可在同一设备、同一浏览器重新打开原链接继续提交。':'请保持本页打开，避免丢失答卷。')+'</p><p>'+delay+' 秒后自动重试。答卷编号 '+payload.id.slice(-8)+'</p><footer><button id="save">下载答卷备份</button><button id="next">立即重试</button></footer></article>'
+  $('#save').onclick=backup
+  $('#next').onclick=finish
+  retryTimer=setTimeout(finish,delay*1000)
+ }finally{busy=false;scrollTo(0,0)}
+}
+window.addEventListener('online',()=>{if(payload)finish()})
 try{const d=JSON.parse(sessionStorage.getItem('draft20'));if(d?.ans?.length===20){({ans,k,note,submissionId}=d)}}catch{}
-draw()
+if(delivery.pending()?.id===flow.id){payload=delivery.pending();finish()}else draw()
 </script></html>
