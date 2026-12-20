@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>情感计算 · 认知风格测评</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4fa;color:#172c48;font:16px/1.65 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:780px;margin:3vh auto;padding:16px}header{background:linear-gradient(115deg,#123679,#3268d9);color:white;border-radius:22px;padding:24px}h1{font-size:clamp(21px,4vw,28px);margin:8px 0}p{margin:6px 0}small{letter-spacing:1px}
+fieldset,article{margin:16px 0;background:white;border:0;border-radius:18px;padding:20px;min-width:0}label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #dce4ef;border-radius:12px;margin-top:10px;cursor:pointer}label:has(:checked){background:#eef4ff;border-color:#3065dd}input{accent-color:#275ad0}
+button{font:inherit;border:none;border-radius:14px;background:#255aca;color:white;padding:13px 18px;cursor:pointer}footer{display:flex;gap:10px}footer button:last-child{flex:1}footer button:first-child:not(:only-child){background:white;color:#234474}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}section button{background:white;color:#203a61;padding:7px 7px 14px;overflow:hidden}button:disabled{cursor:default;color:#536580}section button:enabled{outline:3px solid #255aca;color:#164ac0;background:#f6faff}img,video{width:100%;display:block;border-radius:10px;margin-bottom:10px}video{background:#111;margin-top:16px}span{display:block;font-size:13px}progress{width:100%;accent-color:#376cee;margin-top:16px}
+</style>
+<main></main><script src="track.js"></script><script src="items.js"></script><script>
+const root=document.querySelector('main'),styles=['整体视觉','整体言语','序列视觉','序列言语']
+const s=JSON.parse(sessionStorage.getItem('flow')||'null')||{id:Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''),answers:{},page:0,stage:'test',time:0}
+const log=s.stage==='done'||s.stage==='survey'?null:tracker(s,()=>({}))
+function save(){sessionStorage.setItem('flow',JSON.stringify(s))}
+function go(stage){s.stage=stage;save();if(stage==='survey'){log.leave()}render()}
+function head(step,title,desc){
+ root.innerHTML='<header><small>情感计算　 /　'+step+'</small><h1>'+title+'</h1><p>'+desc+'</p></header>'
+ scrollTo(0,0)
+}
+function render(){
+ if(s.stage==='done')return head('已完成','感谢参与！','内容巩固得分 '+s.score+' / 100。答卷已保存，可以关闭页面。')
+ if(s.stage==='survey')return location.replace('./survey.html')
+ log.change(s.stage==='test'?(s.page<ilsContexts.length?'sg':'vv'):s.stage)
+ if(s.stage==='choose'){
+ head('微课选择','你的测评结果为「'+s.style.slice(0,2)+'型 · '+s.style.slice(2)+'型」','请点击蓝框中的匹配视频。观看结束后将自动进入 20 题课后问卷。')
+ root.innerHTML+='<section>'+styles.map((name,i)=>'<button '+(name===s.style?'':'disabled')+'><img alt="" src="./'+i+'.jpg"><b>'+name.slice(0,2)+' · '+name.slice(2)+'</b><span>'+(name===s.style?'与你匹配 · 开始观看 ▶':'其他风格')+'</span></button>').join('')+'</section>'
+ root.querySelector('button:enabled').onclick=()=>go('video')
+ return
+ }
+ if(s.stage==='video'){
+ head('微课学习','情感计算教育应用的多维透视',s.style+'版　·　约 7 分钟，播放结束后自动进入问卷。')
+ root.innerHTML+='<video controls playsinline preload="auto" src="./'+styles.indexOf(s.style)+'.mp4"></video><p role="status"></p>'
+ const v=root.querySelector('video'),msg=root.querySelector('[role]')
+ log.watch(v)
+ v.onloadedmetadata=()=>{v.currentTime=s.time;v.play().catch(()=>msg.textContent='点击播放键开始观看。')}
+ v.onerror=()=>msg.textContent='视频加载失败，请检查连接并刷新页面。'
+ v.onseeking=()=>{if(v.currentTime>s.time+0.5){log.m.blocks++;v.currentTime=s.time;msg.textContent='请按顺序看完视频，可以回看已播放的部分。'}}
+ v.ontimeupdate=()=>{if(!v.seeking&&v.currentTime>s.time&&v.currentTime-s.time<3){s.time=v.currentTime;save()}}
+ v.onended=()=>{if(s.time>=v.duration-1)go('survey');else v.currentTime=s.time}
+ return
+ }
+ const c=contexts[s.page],first=s.page<ilsContexts.length
+ head(first?'认知测评 1 / 2　知识组织方式':'认知测评 2 / 2　信息呈现方式',c.number+' · '+c.title,c.description)
+ root.innerHTML+='<progress max="'+contexts.length+'" value="'+(s.page+1)+'"></progress><p>第 '+(s.page+1)+' / '+contexts.length+' 页 · 共 22 题，请按真实习惯选择。两组完成后观看微课并填写问卷，系统会匿名保存作答进度、阶段用时、页面切换及视频播放记录，未提交的进度也会保留。</p><form>'+c.questions.map(q=>'<fieldset><b>'+(items.indexOf(q)+1)+'. '+q.prompt+'</b>'+q.options.map(o=>'<label><input required type="radio" name="'+q.id+'" value="'+o.value+'" '+(s.answers[q.id]===o.value?'checked':'')+'>'+o.text+'</label>').join('')+'</fieldset>').join('')+'<footer>'+(s.page?'<button type="button">上一页</button>':'')+'<button>'+(s.page===contexts.length-1?'查看结果并选择微课':s.page===ilsContexts.length-1?'进入第二组测评':'下一页')+'</button></footer></form>'
+ const f=root.querySelector('form')
+ f.onchange=e=>{if(s.answers[e.target.name])log.m.changes++;s.answers[e.target.name]=e.target.value;save();log.change(log.m.phase)}
+ if(s.page)f.querySelector('button').onclick=()=>{s.page--;go('test')}
+ f.onsubmit=e=>{e.preventDefault();if(++s.page<contexts.length)return go('test');s.style=profile(s.answers).style;go('choose')}
+}
+render()
+</script></html>

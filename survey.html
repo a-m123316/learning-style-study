@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>情感计算 · 课程巩固与评价</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4fa;color:#172c48;font:16px/1.6 system-ui,"Microsoft Yahei",sans-serif}main{max-width:540px;margin:auto;padding:16px 16px 36px}
+header{background:linear-gradient(118deg,#143982,#3664d8);border-radius:24px;padding:24px 20px;color:white;position:relative;overflow:hidden}svg{position:absolute;right:-13px;top:0;width:36%;height:100%}small{font-size:13px;letter-spacing:1px}h1{font-size:clamp(19px,5.6vw,26px);margin:10px 0 4px}header div{font-size:13px;color:#dceaff}
+nav{display:flex;gap:12px;align-items:center;font-size:13px;color:#466084;padding:18px 4px}aside{background:#dce4ef;flex:1;border-radius:8px}i{display:block;height:6px;border-radius:8px;background:#3065dd;transition:width .25s}
+article{background:white;border-radius:22px;padding:22px 18px;box-shadow:0 6px 24px #24447d09}b{font-size:14px;color:#275ad0}em{float:right;font:13px/24px system-ui;background:#edf3ff;color:#3060c8;padding:0 10px;border-radius:8px}h2{font-size:19px;line-height:1.55;margin:12px 0 20px}
+label{display:flex;gap:13px;align-items:center;padding:13px 15px;border:1px solid #dee6f0;border-radius:14px;margin-top:10px;cursor:pointer}label:has(:checked){background:#edf4ff;color:#204db9;border-color:#4778ed;font-weight:600}input{flex:none;margin:0;width:19px;height:19px;accent-color:#285ed9}footer{display:flex;gap:12px;margin-top:20px}button{border:0;background:#285ed9;color:white;flex:2;padding:15px 8px;border-radius:14px;font:bold 16px system-ui;cursor:pointer}button:first-child{flex:1;background:white;color:#375375}button:disabled{opacity:.45;cursor:default}p{text-align:center;color:#637691;font-size:13px}textarea{width:100%;font:16px system-ui;padding:12px;margin-top:10px;border-radius:12px;border:1px solid #a6bcdf}strong{color:#bc4529;font-size:14px;display:block}summary{cursor:pointer}details{font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+header h1{font-size:clamp(16px,4.6vw,23px)} header svg{width:29%} #next{flex:2.4}</style>
+<main><header><svg viewBox="0 0 140 150" aria-hidden="true"><circle cx="86" cy="77" r="62" fill="#ffffff10" stroke="#ffffff30"/><circle cx="86" cy="77" r="47" fill="#ffffff13"/><g transform="rotate(-12 82 74)"><rect x="39" y="47" width="85" height="58" rx="14" fill="#c6eaff"/><rect x="43" y="43" width="85" height="58" rx="14" fill="#fff"/><path d="M76 58L100 72L76 86Z" fill="#3869da"/></g><path fill="#8af5dc" d="M45 15l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/><circle cx="109" cy="114" r="6" fill="#ffd675"/></svg><small>情感计算 · 课后任务</small><h1>课程巩固与评价</h1><div>共 20 题　约 7 分钟　匿名填写</div></header>
+<nav><span id="count"></span><aside><i></i></aside><span id="pct"></span></nav><section aria-live="polite"></section><p>前 10 题计分，后 10 题评价系统与课程。<br>提交后，研究者可查看答卷和汇总。请勿填写个人信息。</p></main>
+<script src="track.js"></script><script>
+const flow=JSON.parse(sessionStorage.getItem('flow')||'{}')
+if(flow.stage!=='survey'){location.replace('./');throw Error('请先完成视频学习')}
+
+const data=[
+['理论基础','情感计算在教育领域的主要目的是什么？','提高教学设备的运算效率|通过处理情感相关信息，帮助理解学习过程并支持教学|根据学生成绩确定其认知能力|通过统一教学方式提高学习效率'],
+['理论基础','在维度情感模型中，描述情感状态的两个主要维度是什么？','兴趣与动机|注意力与记忆力|价态与唤醒度|控制感与价值感'],
+['理论基础','一名学生认为某项学习任务非常重要，但对自己完成任务的能力缺乏信心。根据控制—价值理论，这属于哪种情况？','高控制、高价值|高控制、低价值|低控制、低价值|低控制、高价值'],
+['理论基础','根据 OCC 模型，为什么不同学生面对同一考试结果时，可能产生不同的情绪？','学生对该结果的评价不同|学生接收信息的速度不同|学生使用的学习设备不同|学生参加考试的次数不同'],
+['情感测量','教师用问卷了解学习感受、用摄像头观察面部表情、用传感器记录心率。这三种方法依次属于什么测量？','行为测量、心理测量、生理测量|心理测量、行为测量、生理测量|生理测量、行为测量、心理测量|心理测量、生理测量、行为测量'],
+['情感测量','同时结合面部表情、语音和生理信号来分析学习情感，主要优势是什么？','减少数据采集的工作量|消除情感测量中的所有误差|利用不同类型的信息相互补充，提高判断依据的完整性|避免考虑具体的学习环境'],
+['系统结构','在视频介绍的三层导学系统中，负责分析学习者状态的主要是哪一层？','感知层|认知层|行为层|存储层'],
+['教育应用','平台通过分析学习记录和情感变化，提前发现可能有挂科风险的学生。这体现了哪一种实践价值？','教学评价|学习交互|教学干预|学业预测'],
+['教育应用','一名学生反复尝试解题仍未成功，逐渐表现出挫败情绪。以下哪种做法更合理？','提供针对性的学习提示，并观察后续学习状态|直接公布答案，结束本次学习任务|增加题目难度，进一步激发挑战欲|根据此次表现判断学生缺乏学习能力'],
+['综合分析','学校计划用情感计算系统分析课堂学习状态。哪种方案更符合视频中提出的研究方向与应用要求？','增加监测设备数量，将数据采集规模作为首要目标|根据面部表情直接确定学习成绩|综合多模态数据，保护学生隐私，并由教师结合实际情况判断|将系统识别结果作为评价学习表现的唯一标准'],
+['教学内容','你认为本次教学视频的知识难度如何？','非常简单|比较简单|难度适中|比较困难|非常困难'],
+['教学内容','你认为视频中的知识点讲解是否清晰？','非常清晰|比较清晰|一般|不太清晰|非常不清晰'],
+['认知风格适配','你认为视频的知识讲解顺序是否符合你的思考习惯？','非常符合|比较符合|一般|不太符合|完全不符合'],
+['认知风格适配','在观看视频的过程中，哪种呈现方式最有助于你理解知识？','图片和图示|动画演示|文字说明|语音讲解|多种方式相互配合'],
+['认知负荷','你认为本次视频的讲解节奏如何？','太快|有点快|刚刚好|有点慢|太慢'],
+['认知负荷','在观看视频的过程中，你需要付出多大的脑力才能理解所讲内容？','非常小|比较小|一般|比较大|非常大'],
+['学习兴趣与学习效果','本次教学视频在多大程度上激发了你对情感计算的学习兴趣？','非常大|比较大|一般|比较小|完全没有'],
+['系统体验','在使用这套系统时，你觉得找到下一步要做的操作容易吗？','非常容易|比较容易|一般|比较困难|非常困难'],
+['系统体验','使用系统的过程中，你遇到页面卡顿、按钮无响应等问题的频率如何？','从未遇到|很少遇到|有时遇到|经常遇到|几乎每次都遇到'],
+['整体评价与改进建议','如果可以对本次课程或系统进行改进，你最希望调整哪些方面？','知识内容的难度|知识点的讲解顺序|图片与动画的使用|文字与语音的表达|视频的讲解速度|案例与实例的丰富程度|思考与互动环节|视频时长|系统操作与页面布局|系统加载与响应速度|暂时不需要改进|其他']
+]
+let k=0,note='',ans=data.map(()=>[]),$=s=>document.querySelector(s),box=$('section')
+const log=tracker(flow,()=>({ans}))
+function progress(){
+log.change(k<10?'quiz':'feedback')
+try{sessionStorage.setItem('draft20',JSON.stringify({ans,k,note,submissionId}))}catch{}
+let n=ans.filter(a=>a.length&&(!a.includes(11)||note.trim())).length
+$('#count').textContent='已答 '+n+' / 20';$('#pct').textContent=$('i').style.width=n*5+'%'
+}
+function draw(){
+scrollTo(0,0);progress()
+$('h1').textContent=k<10?'第一部分 · 内容巩固':'第二部分 · 系统与课程评价'
+$('header div').textContent=k<10?'10 道单选题 · 每题 10 分':'10 道评价题 · 不计分'
+let [group,q,list]=data[k],multi=k===19,a=ans[k]
+box.innerHTML='<article><em>'+(multi?'多选':'单选')+'</em><b>'+String(k+1).padStart(2,'0')+'　'+group+'</b><h2>'+q+'</h2>'+list.split('|').map((s,j)=>'<label><input name="choice" type="'+(multi?'checkbox':'radio')+'" '+(a.includes(j)?'checked':'')+'>'+s+'</label>').join('')+'<textarea hidden maxlength="300" placeholder="请填写其他建议"></textarea><strong role="alert"></strong></article><footer><button '+(k?'':'disabled')+'>上一题</button><button id="next">'+(multi?'提交答卷':k===9?'进入系统与课程评价':'下一题')+'</button></footer>'
+let inputs=[...box.querySelectorAll('input')],t=$('textarea')
+t.hidden=!a.includes(11);t.value=note;t.oninput=()=>{note=t.value;progress();$('strong').textContent=''}
+inputs.forEach((el,j)=>el.onchange=()=>{
+if(multi&&el.checked){if(j===10)inputs.forEach((x,l)=>x.checked=l===10);else inputs[10].checked=false}
+if(!multi&&ans[k].length)log.m.changes++
+ans[k]=inputs.flatMap((x,l)=>x.checked?[l]:[]);t.hidden=!ans[k].includes(11);$('strong').textContent='';progress()
+})
+$('button').onclick=()=>{k--;draw()}
+$('#next').onclick=()=>{
+if(!ans[k].length)return $('strong').textContent='请先选择答案。'
+if(ans[k].includes(11)&&!note.trim()){t.focus();return $('strong').textContent='请填写其他建议。'}
+if(multi)finish();else{k++;draw()}
+}}
+let submissionId,payload
+function backup(){
+ const blob=new Blob([JSON.stringify(payload)],{type:'application/json'})
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(blob)
+ link.download='学习答卷-'+flow.id+'.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+async function finish(){
+const buttons=document.querySelectorAll('button,input,textarea')
+buttons.forEach(b=>b.disabled=true)
+$('#next').textContent='提交中…'
+try{
+submissionId??=flow.id;progress()
+payload={id:flow.id,metrics:log.snapshot(),answers:flow.answers,style:flow.style,ans,note:ans[19].includes(11)?note.trim():''}
+const r=await fetch('https://learning-style-study-8x27.janissebruna847.chatgpt.site/course-submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)})
+if(!r.ok)throw Error();const {score}=await r.json();if(!Number.isInteger(score))throw Error()
+scrollTo(0,0)
+box.innerHTML='<article><b>✓ 已提交</b><h2>内容巩固得分　'+score+' / 100</h2>测评与问卷均已保存，本次学习已结束。可以关闭页面。</article>'
+log.stop();sessionStorage.setItem('flow',JSON.stringify({stage:'done',score}));$('main>p').hidden=true;try{sessionStorage.removeItem('draft20')}catch{}
+}catch{
+buttons.forEach(b=>b.disabled=false)
+$('#next').textContent='重新提交'
+$('strong').textContent='尚未确认提交。请保留本页重试，或下载答卷单独交给老师。'
+const save=document.createElement('button');save.textContent='下载答卷备份';save.type='button';save.onclick=backup;$('strong').append(save)
+}}
+try{const d=JSON.parse(sessionStorage.getItem('draft20'));if(d?.ans?.length===20){({ans,k,note,submissionId}=d)}}catch{}
+draw()
+</script></html>
